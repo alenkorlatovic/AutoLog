@@ -9,6 +9,7 @@ import { RouterLink, RouterView } from 'vue-router'
 
     <nav>
       <RouterLink to="/">Početna</RouterLink>
+      <RouterLink to="/vozila">Moja vozila</RouterLink>
       <RouterLink to="/about">O aplikaciji</RouterLink>
     </nav>
   </header>
