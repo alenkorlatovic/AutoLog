@@ -1,15 +1,9 @@
 <template>
-  <div class="about">
-    <h1>This is an about page</h1>
+  <div>
+    <h2>O aplikaciji</h2>
+    <p>
+      AutoLog je aplikacija namijenjena vlasnicima automobila za praćenje servisa, popravaka i
+      troškova održavanja vozila.
+    </p>
   </div>
 </template>
-
-<style>
-@media (min-width: 1024px) {
-  .about {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-  }
-}
-</style>
