@@ -34,6 +34,7 @@ function dodajVozilo() {
     godina: godina.value,
     kilometraza: kilometraza.value,
     registracija: registracija.value,
+    arhivirano: false,
   }
 
   if (voziloZaUredivanje.value !== null) {
@@ -68,6 +69,9 @@ function urediVozilo(vozilo) {
   godina.value = vozilo.godina
   kilometraza.value = vozilo.kilometraza
   registracija.value = vozilo.registracija
+}
+function arhivirajVozilo(vozilo) {
+  vozilo.arhivirano = true
 }
 </script>
 
@@ -104,10 +108,22 @@ function urediVozilo(vozilo) {
     <h3>Popis vozila</h3>
 
     <ul>
-      <li v-for="vozilo in vozila" :key="vozilo.id">
-        {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km -
+      <li v-for="vozilo in vozila.filter((v) => !v.arhivirano)" :key="vozilo.id">
+        < {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km
+        -
         {{ vozilo.registracija }}
         <button @click="urediVozilo(vozilo)">Uredi</button>
+        <button :disabled="voziloZaUredivanje === vozilo.id" @click="arhivirajVozilo(vozilo)">
+          Arhiviraj
+        </button>
+      </li>
+    </ul>
+    <h3>Arhivirana vozila</h3>
+
+    <ul>
+      <li v-for="vozilo in vozila.filter((v) => v.arhivirano)" :key="vozilo.id">
+        {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km -
+        {{ vozilo.registracija }}
       </li>
     </ul>
   </div>
