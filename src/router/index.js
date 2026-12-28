@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import { auth } from '../firebase'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,6 +21,7 @@ const router = createRouter({
     {
       path: '/vozila',
       name: 'vozila',
+      meta: { requiresAuth: true },
       component: () => import('../views/VozilaView.vue'),
     },
     {
@@ -34,5 +36,11 @@ const router = createRouter({
     },
   ],
 })
+router.beforeEach(async (to) => {
+  await auth.authStateReady()
 
+  if (to.meta.requiresAuth && !auth.currentUser) {
+    return { name: 'prijava' }
+  }
+})
 export default router
