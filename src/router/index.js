@@ -27,6 +27,11 @@ const router = createRouter({
       name: 'registracija',
       component: () => import('../views/RegistracijaView.vue'),
     },
+    {
+      path: '/prijava',
+      name: 'prijava',
+      component: () => import('../views/PrijavaView.vue'),
+    },
   ],
 })
 
