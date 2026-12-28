@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { auth, db } from '../firebase'
-import { doc, setDoc, collection, getDocs } from 'firebase/firestore'
+import { doc, setDoc, collection, getDocs, updateDoc } from 'firebase/firestore'
 
 const marka = ref('')
 const model = ref('')
@@ -63,9 +63,32 @@ async function dodajVozilo() {
       return
     }
 
-    vozila.value[indeks] = {
-      ...novoVozilo,
-      id: voziloZaUredivanje.value,
+    const korisnik = auth.currentUser
+
+    if (!korisnik) return
+
+    const izmjene = {
+      marka: marka.value,
+      model: model.value,
+      godina: godina.value,
+      kilometraza: kilometraza.value,
+      registracija: registracija.value,
+    }
+
+    try {
+      await updateDoc(
+        doc(db, 'korisnici', korisnik.uid, 'vozila', voziloZaUredivanje.value),
+        izmjene,
+      )
+
+      vozila.value[indeks] = {
+        ...vozila.value[indeks],
+        ...izmjene,
+      }
+    } catch (error) {
+      console.error(error)
+      alert('Spremanje izmjena nije uspjelo.')
+      return
     }
 
     voziloZaUredivanje.value = null
@@ -98,8 +121,19 @@ function urediVozilo(vozilo) {
   kilometraza.value = vozilo.kilometraza
   registracija.value = vozilo.registracija
 }
-function arhivirajVozilo(vozilo) {
-  vozilo.arhivirano = true
+async function arhivirajVozilo(vozilo) {
+  const korisnik = auth.currentUser
+
+  if (!korisnik) return
+
+  try {
+    await updateDoc(doc(db, 'korisnici', korisnik.uid, 'vozila', vozilo.id), { arhivirano: true })
+
+    vozilo.arhivirano = true
+  } catch (error) {
+    console.error(error)
+    alert('Arhiviranje vozila nije uspjelo.')
+  }
 }
 </script>
 
