@@ -22,6 +22,11 @@ const router = createRouter({
       name: 'vozila',
       component: () => import('../views/VozilaView.vue'),
     },
+    {
+      path: '/registracija',
+      name: 'registracija',
+      component: () => import('../views/RegistracijaView.vue'),
+    },
   ],
 })
 
