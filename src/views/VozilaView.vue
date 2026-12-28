@@ -109,8 +109,7 @@ function arhivirajVozilo(vozilo) {
 
     <ul>
       <li v-for="vozilo in vozila.filter((v) => !v.arhivirano)" :key="vozilo.id">
-        < {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km
-        -
+        {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km -
         {{ vozilo.registracija }}
         <button @click="urediVozilo(vozilo)">Uredi</button>
         <button :disabled="voziloZaUredivanje === vozilo.id" @click="arhivirajVozilo(vozilo)">
