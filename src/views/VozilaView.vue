@@ -1,5 +1,7 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { auth, db } from '../firebase'
+import { doc, setDoc, collection, getDocs } from 'firebase/firestore'
 
 const marka = ref('')
 const model = ref('')
@@ -8,8 +10,22 @@ const kilometraza = ref('')
 const registracija = ref('')
 const vozila = ref([])
 const voziloZaUredivanje = ref(null)
+onMounted(async () => {
+  const korisnik = auth.currentUser
 
-function dodajVozilo() {
+  if (!korisnik) return
+
+  try {
+    const rezultat = await getDocs(collection(db, 'korisnici', korisnik.uid, 'vozila'))
+
+    vozila.value = rezultat.docs.map((dokument) => dokument.data())
+  } catch (error) {
+    console.error(error)
+    alert('Učitavanje vozila nije uspjelo.')
+  }
+})
+
+async function dodajVozilo() {
   if (marka.value.trim() === '' || model.value.trim() === '') {
     alert('Unesite marku i model vozila.')
     return
@@ -54,7 +70,19 @@ function dodajVozilo() {
 
     voziloZaUredivanje.value = null
   } else {
-    vozila.value.push(novoVozilo)
+    const korisnik = auth.currentUser
+
+    if (!korisnik) return
+
+    try {
+      await setDoc(doc(db, 'korisnici', korisnik.uid, 'vozila', novoVozilo.id), novoVozilo)
+
+      vozila.value.push(novoVozilo)
+    } catch (error) {
+      console.error(error)
+      alert('Spremanje vozila nije uspjelo.')
+      return
+    }
   }
   marka.value = ''
   model.value = ''

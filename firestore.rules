@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /korisnici/{uid}/vozila/{voziloId} {
+
+      function jeVlasnik() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function ispravnoVozilo(v) {
+        return v.id == voziloId
+          && v.marka is string && v.marka.size() > 0
+          && v.model is string && v.model.size() > 0
+          && v.godina is int && v.godina >= 1886
+          && v.godina <= request.time.year()
+          && v.kilometraza is int && v.kilometraza >= 0
+          && v.registracija is string
+          && v.arhivirano is bool;
+      }
+
+      allow read: if jeVlasnik();
+
+      allow create: if jeVlasnik()
+        && ispravnoVozilo(request.resource.data)
+        && request.resource.data.arhivirano == false;
+
+      allow update: if jeVlasnik()
+        && ispravnoVozilo(request.resource.data)
+        && resource.data.arhivirano == false
+        && request.resource.data.kilometraza >= resource.data.kilometraza;
+
+      allow delete: if false;
+    }
+  }
+}
