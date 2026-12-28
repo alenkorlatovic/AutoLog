@@ -7,6 +7,7 @@ const godina = ref('')
 const kilometraza = ref('')
 const registracija = ref('')
 const vozila = ref([])
+const voziloZaUredivanje = ref(null)
 
 function dodajVozilo() {
   if (marka.value.trim() === '' || model.value.trim() === '') {
@@ -35,12 +36,38 @@ function dodajVozilo() {
     registracija: registracija.value,
   }
 
-  vozila.value.push(novoVozilo)
+  if (voziloZaUredivanje.value !== null) {
+    const indeks = vozila.value.findIndex((vozilo) => vozilo.id === voziloZaUredivanje.value)
+
+    if (indeks === -1) return
+
+    if (kilometraza.value < vozila.value[indeks].kilometraza) {
+      alert('Kilometraža ne smije biti manja od trenutne.')
+      return
+    }
+
+    vozila.value[indeks] = {
+      ...novoVozilo,
+      id: voziloZaUredivanje.value,
+    }
+
+    voziloZaUredivanje.value = null
+  } else {
+    vozila.value.push(novoVozilo)
+  }
   marka.value = ''
   model.value = ''
   godina.value = ''
   kilometraza.value = ''
   registracija.value = ''
+}
+function urediVozilo(vozilo) {
+  voziloZaUredivanje.value = vozilo.id
+  marka.value = vozilo.marka
+  model.value = vozilo.model
+  godina.value = vozilo.godina
+  kilometraza.value = vozilo.kilometraza
+  registracija.value = vozilo.registracija
 }
 </script>
 
@@ -70,7 +97,9 @@ function dodajVozilo() {
       <input v-model="registracija" type="text" />
       <br />
 
-      <button type="submit">Dodaj vozilo</button>
+      <button type="submit">
+        {{ voziloZaUredivanje ? 'Spremi izmjene' : 'Dodaj vozilo' }}
+      </button>
     </form>
     <h3>Popis vozila</h3>
 
@@ -78,6 +107,7 @@ function dodajVozilo() {
       <li v-for="vozilo in vozila" :key="vozilo.id">
         {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km -
         {{ vozilo.registracija }}
+        <button @click="urediVozilo(vozilo)">Uredi</button>
       </li>
     </ul>
   </div>
