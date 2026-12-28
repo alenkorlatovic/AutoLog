@@ -1,10 +1,12 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { signInWithEmailAndPassword } from 'firebase/auth'
 import { auth } from '../firebase'
 
 const email = ref('')
 const lozinka = ref('')
+const router = useRouter()
 
 async function prijaviKorisnika() {
   try {
@@ -12,6 +14,7 @@ async function prijaviKorisnika() {
 
     alert('Prijava je uspješna!')
     lozinka.value = ''
+    await router.push('/vozila')
   } catch (error) {
     console.error(error.code)
     alert('Neispravan e-mail ili lozinka.')
