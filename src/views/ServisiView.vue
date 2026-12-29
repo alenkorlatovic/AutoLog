@@ -1,8 +1,17 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { auth, db } from '../firebase'
-import { doc, getDoc, runTransaction, Timestamp } from 'firebase/firestore'
+import {
+  doc,
+  getDoc,
+  runTransaction,
+  Timestamp,
+  collection,
+  getDocs,
+  query,
+  orderBy,
+} from 'firebase/firestore'
 
 const route = useRoute()
 const vozilo = ref(null)
@@ -25,6 +34,7 @@ onMounted(async () => {
 
     if (rezultat.exists()) {
       vozilo.value = rezultat.data()
+      await ucitajServise()
     } else {
       poruka.value = 'Vozilo nije pronađeno.'
     }
@@ -103,6 +113,7 @@ async function dodajServis() {
     })
 
     vozilo.value.kilometraza = novaKilometraza
+    await ucitajServise()
 
     datum.value = ''
     vrsta.value = ''
@@ -116,6 +127,37 @@ async function dodajServis() {
     alert('Spremanje servisa nije uspjelo.')
   } finally {
     spremanje.value = false
+  }
+}
+const servisi = ref([])
+const ukupniTrosakCenti = computed(() =>
+  servisi.value.reduce((zbroj, servis) => zbroj + servis.trosakCenti, 0),
+)
+const porukaServisa = ref('Učitavanje servisa...')
+
+async function ucitajServise() {
+  const korisnik = auth.currentUser
+
+  if (!korisnik) return
+
+  try {
+    const kolekcija = collection(
+      db,
+      'korisnici',
+      korisnik.uid,
+      'vozila',
+      route.params.voziloId,
+      'servisi',
+    )
+
+    const upit = query(kolekcija, orderBy('datum', 'desc'))
+    const rezultat = await getDocs(upit)
+
+    servisi.value = rezultat.docs.map((dokument) => dokument.data())
+    porukaServisa.value = ''
+  } catch (error) {
+    console.error(error)
+    porukaServisa.value = 'Učitavanje servisa nije uspjelo.'
   }
 }
 </script>
@@ -158,6 +200,22 @@ async function dodajServis() {
 
         <button type="submit" :disabled="spremanje">Dodaj servis</button>
       </form>
+      <h3>Povijest servisa</h3>
+
+      <p v-if="porukaServisa">{{ porukaServisa }}</p>
+
+      <p v-else-if="servisi.length === 0">Nema evidentiranih servisa.</p>
+
+      <ul v-else>
+        <li v-for="servis in servisi" :key="servis.id">
+          {{ servis.datum.toDate().toLocaleDateString('hr-HR') }}
+          - {{ servis.vrsta }} - {{ servis.kilometraza }} km - {{ servis.opis }} -
+          {{ (servis.trosakCenti / 100).toFixed(2) }} €
+        </li>
+      </ul>
+      <p v-if="!porukaServisa">
+        <strong> Ukupni troškovi: {{ (ukupniTrosakCenti / 100).toFixed(2) }} € </strong>
+      </p>
     </div>
 
     <p v-else>{{ poruka }}</p>
