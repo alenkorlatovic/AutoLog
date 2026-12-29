@@ -174,6 +174,9 @@ async function arhivirajVozilo(vozilo) {
         {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km -
         {{ vozilo.registracija }}
         <button @click="urediVozilo(vozilo)">Uredi</button>
+        <RouterLink :to="{ name: 'servisi', params: { voziloId: vozilo.id } }">
+          Servisi
+        </RouterLink>
         <button :disabled="voziloZaUredivanje === vozilo.id" @click="arhivirajVozilo(vozilo)">
           Arhiviraj
         </button>
@@ -185,6 +188,9 @@ async function arhivirajVozilo(vozilo) {
       <li v-for="vozilo in vozila.filter((v) => v.arhivirano)" :key="vozilo.id">
         {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km -
         {{ vozilo.registracija }}
+        <RouterLink :to="{ name: 'servisi', params: { voziloId: vozilo.id } }">
+          Servisi
+        </RouterLink>
       </li>
     </ul>
   </div>

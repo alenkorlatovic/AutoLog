@@ -34,6 +34,12 @@ const router = createRouter({
       name: 'prijava',
       component: () => import('../views/PrijavaView.vue'),
     },
+    {
+      path: '/vozila/:voziloId/servisi',
+      name: 'servisi',
+      meta: { requiresAuth: true },
+      component: () => import('../views/ServisiView.vue'),
+    },
   ],
 })
 router.beforeEach(async (to) => {
