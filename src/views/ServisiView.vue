@@ -2,10 +2,15 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { auth, db } from '../firebase'
-import { doc, getDoc } from 'firebase/firestore'
+import { doc, getDoc, runTransaction, Timestamp } from 'firebase/firestore'
 
 const route = useRoute()
 const vozilo = ref(null)
+const datum = ref('')
+const vrsta = ref('')
+const kilometraza = ref('')
+const opis = ref('')
+const trosak = ref('')
 const poruka = ref('Učitavanje vozila...')
 
 onMounted(async () => {
@@ -28,6 +33,91 @@ onMounted(async () => {
     poruka.value = 'Učitavanje vozila nije uspjelo.'
   }
 })
+const spremanje = ref(false)
+
+async function dodajServis() {
+  const korisnik = auth.currentUser
+
+  if (!korisnik || !vozilo.value || vozilo.value.arhivirano || spremanje.value) return
+
+  const datumServisa = new Date(datum.value + 'T00:00:00')
+
+  if (isNaN(datumServisa.getTime()) || datumServisa > new Date()) {
+    alert('Unesite ispravan datum servisa.')
+    return
+  }
+
+  if (!Number.isInteger(kilometraza.value) || kilometraza.value < 0) {
+    alert('Unesite ispravnu kilometražu.')
+    return
+  }
+
+  if (!vrsta.value || !opis.value.trim() || opis.value.trim().length > 2000) {
+    alert('Unesite ispravnu vrstu i opis servisa.')
+    return
+  }
+
+  if (!Number.isFinite(trosak.value) || trosak.value < 0) {
+    alert('Unesite ispravan trošak.')
+    return
+  }
+
+  const trosakCenti = Math.round(trosak.value * 100)
+
+  if (!Number.isSafeInteger(trosakCenti)) {
+    alert('Unesite ispravan iznos troška.')
+    return
+  }
+  const voziloRef = doc(db, 'korisnici', korisnik.uid, 'vozila', route.params.voziloId)
+  const servisRef = doc(voziloRef, 'servisi', crypto.randomUUID())
+
+  const noviServis = {
+    id: servisRef.id,
+    datum: Timestamp.fromDate(datumServisa),
+    vrsta: vrsta.value,
+    kilometraza: kilometraza.value,
+    opis: opis.value.trim(),
+    trosakCenti: trosakCenti,
+  }
+
+  spremanje.value = true
+
+  try {
+    const novaKilometraza = await runTransaction(db, async (transakcija) => {
+      const snimka = await transakcija.get(voziloRef)
+
+      if (!snimka.exists() || snimka.data().arhivirano) {
+        throw new Error('Vozilo nije dostupno.')
+      }
+
+      const trenutna = snimka.data().kilometraza
+      const nova = Math.max(trenutna, noviServis.kilometraza)
+
+      transakcija.set(servisRef, noviServis)
+
+      if (nova > trenutna) {
+        transakcija.update(voziloRef, { kilometraza: nova })
+      }
+
+      return nova
+    })
+
+    vozilo.value.kilometraza = novaKilometraza
+
+    datum.value = ''
+    vrsta.value = ''
+    kilometraza.value = ''
+    opis.value = ''
+    trosak.value = ''
+
+    alert('Servis je uspješno spremljen!')
+  } catch (error) {
+    console.error(error)
+    alert('Spremanje servisa nije uspjelo.')
+  } finally {
+    spremanje.value = false
+  }
+}
 </script>
 
 <template>
@@ -37,6 +127,37 @@ onMounted(async () => {
     <div v-if="vozilo">
       <h3>{{ vozilo.marka }} {{ vozilo.model }}</h3>
       <p>Trenutna kilometraža: {{ vozilo.kilometraza }} km</p>
+      <form v-if="!vozilo.arhivirano" @submit.prevent="dodajServis">
+        <h3>Dodaj servis</h3>
+
+        <label>Datum servisa:</label>
+        <input v-model="datum" type="date" required />
+        <br />
+
+        <label>Vrsta servisa:</label>
+        <select v-model="vrsta" required>
+          <option value="" disabled>Odaberi vrstu</option>
+          <option value="Servis">Servis</option>
+          <option value="Popravak">Popravak</option>
+          <option value="Gume">Gume</option>
+          <option value="Ostalo">Ostalo</option>
+        </select>
+        <br />
+
+        <label>Kilometraža:</label>
+        <input v-model.number="kilometraza" type="number" min="0" required />
+        <br />
+
+        <label>Opis radova:</label>
+        <textarea v-model="opis" required></textarea>
+        <br />
+
+        <label>Trošak (€):</label>
+        <input v-model.number="trosak" type="number" min="0" step="0.01" required />
+        <br />
+
+        <button type="submit" :disabled="spremanje">Dodaj servis</button>
+      </form>
     </div>
 
     <p v-else>{{ poruka }}</p>

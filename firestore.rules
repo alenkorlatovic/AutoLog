@@ -31,6 +31,39 @@ service cloud.firestore {
         && request.resource.data.kilometraza >= resource.data.kilometraza;
 
       allow delete: if false;
+            match /servisi/{servisId} {
+
+        function putanjaVozila() {
+          return /databases/$(database)/documents/korisnici/$(uid)/vozila/$(voziloId);
+        }
+
+        function ispravanServis(s) {
+          return s.id == servisId
+            && s.datum is timestamp
+            && s.datum <= request.time
+            && s.vrsta in ['Servis', 'Popravak', 'Gume', 'Ostalo']
+            && s.kilometraza is int
+            && s.kilometraza >= 0
+            && s.opis is string
+            && s.opis.size() > 0
+            && s.opis.size() <= 2000
+            && s.trosakCenti is int
+            && s.trosakCenti >= 0;
+        }
+
+        allow read: if jeVlasnik()
+          && exists(putanjaVozila());
+
+        allow create: if jeVlasnik()
+          && exists(putanjaVozila())
+          && get(putanjaVozila()).data.arhivirano == false
+          && getAfter(putanjaVozila()).data.arhivirano == false
+          && ispravanServis(request.resource.data)
+          && getAfter(putanjaVozila()).data.kilometraza
+            >= request.resource.data.kilometraza;
+
+        allow update, delete: if false;
+      }
     }
   }
 }
