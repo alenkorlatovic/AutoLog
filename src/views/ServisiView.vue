@@ -166,6 +166,46 @@ const planOpis = ref('')
 const planiraniServisi = ref([])
 const spremanjePlana = ref(false)
 const servisi = ref([])
+const filterVrsta = ref('')
+const filterDatumOd = ref('')
+const filterDatumDo = ref('')
+const filterPretraga = ref('')
+function ponistiFiltere() {
+  filterVrsta.value = ''
+  filterDatumOd.value = ''
+  filterDatumDo.value = ''
+  filterPretraga.value = ''
+}
+const neispravanRaspon = computed(() =>
+  Boolean(filterDatumOd.value && filterDatumDo.value && filterDatumOd.value > filterDatumDo.value),
+)
+
+const filtriraniServisi = computed(() => {
+  if (neispravanRaspon.value) return []
+
+  const od = filterDatumOd.value ? new Date(filterDatumOd.value + 'T00:00:00') : null
+
+  const doDatuma = filterDatumDo.value ? new Date(filterDatumDo.value + 'T00:00:00') : null
+
+  if (doDatuma) {
+    doDatuma.setDate(doDatuma.getDate() + 1)
+  }
+
+  return servisi.value.filter((servis) => {
+    const datumServisa = servis.datum.toDate()
+
+    if (filterVrsta.value && servis.vrsta !== filterVrsta.value) return false
+    if (od && datumServisa < od) return false
+    if (doDatuma && datumServisa >= doDatuma) return false
+
+    if (!servis.opis.toLowerCase().includes(filterPretraga.value.trim().toLowerCase())) return false
+
+    return true
+  })
+})
+const filtriraniTrosakCenti = computed(() =>
+  filtriraniServisi.value.reduce((zbroj, servis) => zbroj + servis.trosakCenti, 0),
+)
 const ukupniTrosakCenti = computed(() =>
   servisi.value.reduce((zbroj, servis) => zbroj + servis.trosakCenti, 0),
 )
@@ -433,13 +473,39 @@ function odustaniOdObavljanja() {
         </li>
       </ul>
       <h3>Povijest servisa</h3>
+      <div>
+        <label>Vrsta servisa:</label>
+        <select v-model="filterVrsta">
+          <option value="">Sve vrste</option>
+          <option value="Servis">Servis</option>
+          <option value="Popravak">Popravak</option>
+          <option value="Gume">Gume</option>
+          <option value="Ostalo">Ostalo</option>
+        </select>
+        <br />
+
+        <label>Datum od:</label>
+        <input v-model="filterDatumOd" type="date" />
+        <br />
+
+        <label>Datum do:</label>
+        <input v-model="filterDatumDo" type="date" />
+        <br />
+
+        <label>Pretraži opis:</label>
+        <input v-model="filterPretraga" type="search" />
+        <br />
+        <button type="button" @click="ponistiFiltere">Poništi filtere</button>
+      </div>
 
       <p v-if="porukaServisa">{{ porukaServisa }}</p>
 
+      <p v-else-if="neispravanRaspon">Datum od mora biti prije ili jednak datumu do.</p>
       <p v-else-if="servisi.length === 0">Nema evidentiranih servisa.</p>
+      <p v-else-if="filtriraniServisi.length === 0">Nema servisa koji odgovaraju filterima.</p>
 
       <ul v-else>
-        <li v-for="servis in servisi" :key="servis.id">
+        <li v-for="servis in filtriraniServisi" :key="servis.id">
           {{ servis.datum.toDate().toLocaleDateString('hr-HR') }}
           - {{ servis.vrsta }} - {{ servis.kilometraza }} km - {{ servis.opis }} -
           {{ (servis.trosakCenti / 100).toFixed(2) }} €
@@ -447,6 +513,13 @@ function odustaniOdObavljanja() {
       </ul>
       <p v-if="!porukaServisa">
         <strong> Ukupni troškovi: {{ (ukupniTrosakCenti / 100).toFixed(2) }} € </strong>
+      </p>
+      <p v-if="!porukaServisa && !neispravanRaspon">
+        Prikazani servisi: {{ filtriraniServisi.length }}
+      </p>
+
+      <p v-if="!porukaServisa && !neispravanRaspon">
+        <strong> Filtrirani troškovi: {{ (filtriraniTrosakCenti / 100).toFixed(2) }} € </strong>
       </p>
     </div>
 
