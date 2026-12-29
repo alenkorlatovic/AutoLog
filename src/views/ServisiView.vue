@@ -11,6 +11,7 @@ import {
   getDocs,
   query,
   orderBy,
+  setDoc,
 } from 'firebase/firestore'
 
 const route = useRoute()
@@ -35,6 +36,7 @@ onMounted(async () => {
     if (rezultat.exists()) {
       vozilo.value = rezultat.data()
       await ucitajServise()
+      await ucitajPlaniraneServise()
     } else {
       poruka.value = 'Vozilo nije pronađeno.'
     }
@@ -129,6 +131,12 @@ async function dodajServis() {
     spremanje.value = false
   }
 }
+const planDatum = ref('')
+const planKilometraza = ref('')
+const planVrsta = ref('')
+const planOpis = ref('')
+const planiraniServisi = ref([])
+const spremanjePlana = ref(false)
 const servisi = ref([])
 const ukupniTrosakCenti = computed(() =>
   servisi.value.reduce((zbroj, servis) => zbroj + servis.trosakCenti, 0),
@@ -159,6 +167,116 @@ async function ucitajServise() {
     console.error(error)
     porukaServisa.value = 'Učitavanje servisa nije uspjelo.'
   }
+}
+async function dodajPlaniraniServis() {
+  const korisnik = auth.currentUser
+
+  if (!korisnik || !vozilo.value || vozilo.value.arhivirano || spremanjePlana.value) return
+
+  if (!planDatum.value && planKilometraza.value === '') {
+    alert('Unesite datum ili kilometražu planiranog servisa.')
+    return
+  }
+
+  const datumPlana = planDatum.value ? new Date(planDatum.value + 'T00:00:00') : null
+
+  if (datumPlana && isNaN(datumPlana.getTime())) {
+    alert('Unesite ispravan datum.')
+    return
+  }
+
+  const kmPlana = planKilometraza.value === '' ? null : planKilometraza.value
+
+  if (kmPlana !== null && (!Number.isSafeInteger(kmPlana) || kmPlana < 0)) {
+    alert('Unesite ispravnu kilometražu.')
+    return
+  }
+
+  if (!planVrsta.value || !planOpis.value.trim() || planOpis.value.trim().length > 2000) {
+    alert('Unesite ispravnu vrstu i opis servisa.')
+    return
+  }
+
+  const planRef = doc(
+    db,
+    'korisnici',
+    korisnik.uid,
+    'vozila',
+    route.params.voziloId,
+    'planiraniServisi',
+    crypto.randomUUID(),
+  )
+
+  const noviPlan = {
+    id: planRef.id,
+    datum: datumPlana ? Timestamp.fromDate(datumPlana) : null,
+    kilometraza: kmPlana,
+    vrsta: planVrsta.value,
+    opis: planOpis.value.trim(),
+    status: 'planiran',
+  }
+
+  spremanjePlana.value = true
+
+  try {
+    await setDoc(planRef, noviPlan)
+
+    planiraniServisi.value.push(noviPlan)
+
+    planDatum.value = ''
+    planKilometraza.value = ''
+    planVrsta.value = ''
+    planOpis.value = ''
+
+    alert('Servis je uspješno planiran!')
+  } catch (error) {
+    console.error(error)
+    alert('Planiranje servisa nije uspjelo.')
+  } finally {
+    spremanjePlana.value = false
+  }
+}
+const porukaPlanova = ref('Učitavanje planiranih servisa...')
+
+async function ucitajPlaniraneServise() {
+  const korisnik = auth.currentUser
+
+  if (!korisnik) return
+
+  try {
+    const kolekcija = collection(
+      db,
+      'korisnici',
+      korisnik.uid,
+      'vozila',
+      route.params.voziloId,
+      'planiraniServisi',
+    )
+
+    const rezultat = await getDocs(kolekcija)
+
+    planiraniServisi.value = rezultat.docs.map((dokument) => dokument.data())
+    porukaPlanova.value = ''
+  } catch (error) {
+    console.error(error)
+    porukaPlanova.value = 'Učitavanje planiranih servisa nije uspjelo.'
+  }
+}
+function statusPlana(plan) {
+  if (plan.status === 'obavljen') {
+    return 'Obavljen'
+  }
+
+  const datumDosegnut = plan.datum !== null && plan.datum.toMillis() <= Date.now()
+
+  const kilometrazaDosegnuta =
+    plan.kilometraza !== null && vozilo.value.kilometraza >= plan.kilometraza
+
+  if (datumDosegnut || kilometrazaDosegnuta) {
+    return 'Dospio'
+  }
+
+  return 'Planiran'
 }
 </script>
 
@@ -200,6 +318,52 @@ async function ucitajServise() {
 
         <button type="submit" :disabled="spremanje">Dodaj servis</button>
       </form>
+      <form v-if="!vozilo.arhivirano" @submit.prevent="dodajPlaniraniServis">
+        <h3>Planiraj servis</h3>
+
+        <label>Vrsta servisa:</label>
+        <select v-model="planVrsta" required>
+          <option value="" disabled>Odaberi vrstu</option>
+          <option value="Servis">Servis</option>
+          <option value="Popravak">Popravak</option>
+          <option value="Gume">Gume</option>
+          <option value="Ostalo">Ostalo</option>
+        </select>
+        <br />
+
+        <label>Planirani datum:</label>
+        <input v-model="planDatum" type="date" />
+        <br />
+
+        <label>Planirana kilometraža:</label>
+        <input v-model.number="planKilometraza" type="number" min="0" />
+        <br />
+
+        <label>Opis radova:</label>
+        <textarea v-model="planOpis" required></textarea>
+        <br />
+
+        <button type="submit" :disabled="spremanjePlana">Planiraj servis</button>
+      </form>
+      <h3>Planirani servisi</h3>
+
+      <p v-if="porukaPlanova">{{ porukaPlanova }}</p>
+
+      <p v-else-if="planiraniServisi.length === 0">Nema planiranih servisa.</p>
+
+      <ul v-else>
+        <li v-for="plan in planiraniServisi" :key="plan.id">
+          {{ plan.vrsta }} - {{ plan.opis }}
+
+          <span v-if="plan.datum">
+            - Datum: {{ plan.datum.toDate().toLocaleDateString('hr-HR') }}
+          </span>
+
+          <span v-if="plan.kilometraza !== null"> - Kilometraža: {{ plan.kilometraza }} km </span>
+
+          - Status: {{ statusPlana(plan) }}
+        </li>
+      </ul>
       <h3>Povijest servisa</h3>
 
       <p v-if="porukaServisa">{{ porukaServisa }}</p>

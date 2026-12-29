@@ -64,6 +64,41 @@ service cloud.firestore {
 
         allow update, delete: if false;
       }
+
+      match /planiraniServisi/{planId} {
+
+        function putanjaVozila() {
+          return /databases/$(database)/documents/korisnici/$(uid)/vozila/$(voziloId);
+        }
+
+        function ispravanPlan(p) {
+          return p.keys().hasOnly([
+            'id', 'datum', 'kilometraza', 'vrsta', 'opis', 'status'
+          ])
+            && p.id == planId
+            && (p.datum == null || p.datum is timestamp)
+            && (p.kilometraza == null ||
+                (p.kilometraza is int && p.kilometraza >= 0))
+            && (p.datum != null || p.kilometraza != null)
+            && p.vrsta in ['Servis', 'Popravak', 'Gume', 'Ostalo']
+            && p.opis is string
+            && p.opis.size() > 0
+            && p.opis.size() <= 2000
+            && p.status == 'planiran';
+        }
+
+        allow read: if jeVlasnik()
+          && exists(putanjaVozila());
+
+        allow create: if jeVlasnik()
+          && exists(putanjaVozila())
+          && get(putanjaVozila()).data.arhivirano == false
+          && getAfter(putanjaVozila()).data.arhivirano == false
+          && ispravanPlan(request.resource.data);
+
+        allow update, delete: if false;
+      }
     }
   }
 }
+      
