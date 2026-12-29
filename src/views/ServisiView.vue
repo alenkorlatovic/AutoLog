@@ -81,7 +81,11 @@ async function dodajServis() {
     return
   }
   const voziloRef = doc(db, 'korisnici', korisnik.uid, 'vozila', route.params.voziloId)
-  const servisRef = doc(voziloRef, 'servisi', crypto.randomUUID())
+  const planId = planZaObaviti.value
+
+  const servisRef = doc(voziloRef, 'servisi', planId ?? crypto.randomUUID())
+
+  const planRef = planId ? doc(voziloRef, 'planiraniServisi', planId) : null
 
   const noviServis = {
     id: servisRef.id,
@@ -90,6 +94,7 @@ async function dodajServis() {
     kilometraza: kilometraza.value,
     opis: opis.value.trim(),
     trosakCenti: trosakCenti,
+    ...(planId ? { planId } : {}),
   }
 
   spremanje.value = true
@@ -102,10 +107,27 @@ async function dodajServis() {
         throw new Error('Vozilo nije dostupno.')
       }
 
+      if (planRef) {
+        const snimkaPlana = await transakcija.get(planRef)
+        const snimkaServisa = await transakcija.get(servisRef)
+
+        if (
+          !snimkaPlana.exists() ||
+          snimkaPlana.data().status !== 'planiran' ||
+          snimkaServisa.exists()
+        ) {
+          throw new Error('Plan nije dostupan ili je već obavljen.')
+        }
+      }
+
       const trenutna = snimka.data().kilometraza
       const nova = Math.max(trenutna, noviServis.kilometraza)
 
       transakcija.set(servisRef, noviServis)
+
+      if (planRef) {
+        transakcija.update(planRef, { status: 'obavljen' })
+      }
 
       if (nova > trenutna) {
         transakcija.update(voziloRef, { kilometraza: nova })
@@ -115,7 +137,13 @@ async function dodajServis() {
     })
 
     vozilo.value.kilometraza = novaKilometraza
+    planZaObaviti.value = null
+
     await ucitajServise()
+
+    if (planRef) {
+      await ucitajPlaniraneServise()
+    }
 
     datum.value = ''
     vrsta.value = ''
@@ -278,6 +306,29 @@ function statusPlana(plan) {
 
   return 'Planiran'
 }
+const planZaObaviti = ref(null)
+
+function pripremiObavljanje(plan) {
+  if (vozilo.value.arhivirano || plan.status !== 'planiran' || spremanje.value) return
+
+  planZaObaviti.value = plan.id
+
+  datum.value = ''
+  vrsta.value = plan.vrsta
+  kilometraza.value = vozilo.value.kilometraza
+  opis.value = plan.opis
+  trosak.value = ''
+}
+function odustaniOdObavljanja() {
+  if (spremanje.value) return
+
+  planZaObaviti.value = null
+  datum.value = ''
+  vrsta.value = ''
+  kilometraza.value = ''
+  opis.value = ''
+  trosak.value = ''
+}
 </script>
 
 <template>
@@ -288,8 +339,9 @@ function statusPlana(plan) {
       <h3>{{ vozilo.marka }} {{ vozilo.model }}</h3>
       <p>Trenutna kilometraža: {{ vozilo.kilometraza }} km</p>
       <form v-if="!vozilo.arhivirano" @submit.prevent="dodajServis">
-        <h3>Dodaj servis</h3>
-
+        <h3>
+          {{ planZaObaviti ? 'Evidentiraj obavljeni servis' : 'Dodaj servis' }}
+        </h3>
         <label>Datum servisa:</label>
         <input v-model="datum" type="date" required />
         <br />
@@ -317,6 +369,14 @@ function statusPlana(plan) {
         <br />
 
         <button type="submit" :disabled="spremanje">Dodaj servis</button>
+        <button
+          v-if="planZaObaviti"
+          type="button"
+          :disabled="spremanje"
+          @click="odustaniOdObavljanja"
+        >
+          Odustani
+        </button>
       </form>
       <form v-if="!vozilo.arhivirano" @submit.prevent="dodajPlaniraniServis">
         <h3>Planiraj servis</h3>
@@ -362,6 +422,14 @@ function statusPlana(plan) {
           <span v-if="plan.kilometraza !== null"> - Kilometraža: {{ plan.kilometraza }} km </span>
 
           - Status: {{ statusPlana(plan) }}
+          <button
+            v-if="!vozilo.arhivirano && plan.status === 'planiran'"
+            type="button"
+            :disabled="spremanje || planZaObaviti !== null"
+            @click="pripremiObavljanje(plan)"
+          >
+            Označi kao obavljeno
+          </button>
         </li>
       </ul>
       <h3>Povijest servisa</h3>

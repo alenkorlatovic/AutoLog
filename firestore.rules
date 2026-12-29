@@ -31,14 +31,22 @@ service cloud.firestore {
         && request.resource.data.kilometraza >= resource.data.kilometraza;
 
       allow delete: if false;
-            match /servisi/{servisId} {
+                  match /servisi/{servisId} {
 
         function putanjaVozila() {
           return /databases/$(database)/documents/korisnici/$(uid)/vozila/$(voziloId);
         }
 
+        function putanjaPlana() {
+          return /databases/$(database)/documents/korisnici/$(uid)/vozila/$(voziloId)/planiraniServisi/$(servisId);
+        }
+
         function ispravanServis(s) {
-          return s.id == servisId
+          return s.keys().hasOnly([
+            'id', 'datum', 'vrsta', 'kilometraza',
+            'opis', 'trosakCenti', 'planId'
+          ])
+            && s.id == servisId
             && s.datum is timestamp
             && s.datum <= request.time
             && s.vrsta in ['Servis', 'Popravak', 'Gume', 'Ostalo']
@@ -51,6 +59,19 @@ service cloud.firestore {
             && s.trosakCenti >= 0;
         }
 
+        function ispravnaVeza(s) {
+          return (
+            !('planId' in s)
+            && !existsAfter(putanjaPlana())
+          ) || (
+            'planId' in s
+            && s.planId == servisId
+            && exists(putanjaPlana())
+            && get(putanjaPlana()).data.status == 'planiran'
+            && getAfter(putanjaPlana()).data.status == 'obavljen'
+          );
+        }
+
         allow read: if jeVlasnik()
           && exists(putanjaVozila());
 
@@ -59,6 +80,7 @@ service cloud.firestore {
           && get(putanjaVozila()).data.arhivirano == false
           && getAfter(putanjaVozila()).data.arhivirano == false
           && ispravanServis(request.resource.data)
+          && ispravnaVeza(request.resource.data)
           && getAfter(putanjaVozila()).data.kilometraza
             >= request.resource.data.kilometraza;
 
@@ -69,6 +91,10 @@ service cloud.firestore {
 
         function putanjaVozila() {
           return /databases/$(database)/documents/korisnici/$(uid)/vozila/$(voziloId);
+        }
+
+        function putanjaServisa() {
+          return /databases/$(database)/documents/korisnici/$(uid)/vozila/$(voziloId)/servisi/$(planId);
         }
 
         function ispravanPlan(p) {
@@ -94,11 +120,22 @@ service cloud.firestore {
           && exists(putanjaVozila())
           && get(putanjaVozila()).data.arhivirano == false
           && getAfter(putanjaVozila()).data.arhivirano == false
-          && ispravanPlan(request.resource.data);
+          && ispravanPlan(request.resource.data)
+          && !existsAfter(putanjaServisa());
 
-        allow update, delete: if false;
+        allow update: if jeVlasnik()
+          && exists(putanjaVozila())
+          && get(putanjaVozila()).data.arhivirano == false
+          && getAfter(putanjaVozila()).data.arhivirano == false
+          && resource.data.status == 'planiran'
+          && request.resource.data.status == 'obavljen'
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['status'])
+          && !exists(putanjaServisa())
+          && getAfter(putanjaServisa()).data.planId == planId;
+
+        allow delete: if false;
       }
     }
   }
 }
-      
