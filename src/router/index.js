@@ -40,6 +40,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
       component: () => import('../views/ServisiView.vue'),
     },
+    {
+      path: '/troskovi',
+      name: 'troskovi',
+      component: () => import('../views/TroskoviView.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
 })
 router.beforeEach(async (to) => {

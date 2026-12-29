@@ -31,6 +31,7 @@ async function odjaviKorisnika() {
     <nav>
       <RouterLink to="/">Početna</RouterLink>
       <RouterLink v-if="korisnik" to="/vozila">Moja vozila</RouterLink>
+      <RouterLink v-if="korisnik" to="/troskovi">Troškovi</RouterLink>
       <RouterLink to="/about">O aplikaciji</RouterLink>
       <RouterLink v-if="!korisnik" to="/registracija">Registracija</RouterLink>
       <RouterLink v-if="!korisnik" to="/prijava">Prijava</RouterLink>

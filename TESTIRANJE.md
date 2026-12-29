@@ -28,5 +28,5 @@ Datum testiranja: 29.12.2026.
 ## Preostale provjere
 
 - [ ] Pokušaj neovlaštenog upisivanja u tuđa vozila
-- [ ] Testiranje filtriranja i pregleda troškova
+- [x] Testiranje filtriranja i pregleda troškova
 - [ ] Testiranje fotografija računa i njihovih ovlasti
