@@ -461,7 +461,10 @@ function odustaniOdObavljanja() {
 
           <span v-if="plan.kilometraza !== null"> - Kilometraža: {{ plan.kilometraza }} km </span>
 
-          - Status: {{ statusPlana(plan) }}
+          - Status:
+          <span class="status" :class="'status-' + statusPlana(plan).toLowerCase()">
+            {{ statusPlana(plan) }}
+          </span>
           <button
             v-if="!vozilo.arhivirano && plan.status === 'planiran'"
             type="button"

@@ -245,3 +245,25 @@ textarea:focus {
     margin: 0;
   }
 }
+.status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-obavljen {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-planiran {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-dospio {
+  background: #fee2e2;
+  color: #991b1b;
+}
