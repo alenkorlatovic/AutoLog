@@ -25,8 +25,17 @@ Datum testiranja: 29.12.2026.
 - [x] Zabrana spremanja povezanog servisa bez promjene statusa plana
 - [x] Zabrana dodavanja servisa arhiviranom vozilu
 
-## Preostale provjere
+## Završno testiranje – 30.12.2026.
 
-- [ ] Pokušaj neovlaštenog upisivanja u tuđa vozila
-- [x] Testiranje filtriranja i pregleda troškova
-- [ ] Testiranje fotografija računa i njihovih ovlasti
+- [x] Filtriranje i pregled troškova
+- [x] Spremanje fotografije računa
+- [x] Dohvaćanje računa nakon osvježavanja stranice
+- [x] Očuvanje troškova nakon dodavanja računa
+- [x] Očuvanje računa nakon arhiviranja vozila
+- [x] Zabrana dodavanja računa arhiviranom vozilu
+- [x] Zabrana čitanja tuđeg računa
+- [x] Zabrana čitanja popisa tuđih računa
+- [x] Zabrana upisivanja u tuđe vozilo
+- [x] Zabrana dodavanja računa tuđem servisu
+
+Sve navedene funkcionalne i sigurnosne provjere uspješno su provedene.
