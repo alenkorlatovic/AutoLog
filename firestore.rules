@@ -85,6 +85,37 @@ service cloud.firestore {
             >= request.resource.data.kilometraza;
 
         allow update, delete: if false;
+        match /racuni/{racunId} {
+
+  function putanjaServisaRacuna() {
+    return /databases/$(database)/documents/korisnici/$(uid)/vozila/$(voziloId)/servisi/$(servisId);
+  }
+
+  function ispravanRacun(r) {
+    return r.keys().hasOnly(['id', 'naziv', 'slika', 'tip', 'datumDodavanja'])
+      && r.id == racunId
+      && r.naziv is string
+      && r.naziv.size() > 0
+      && r.naziv.size() <= 150
+      && r.slika is bytes
+      && r.slika.size() > 0
+      && r.slika.size() <= 307200
+      && r.tip == 'image/jpeg'
+      && r.datumDodavanja == request.time;
+  }
+
+  allow read: if jeVlasnik()
+    && exists(putanjaVozila())
+    && exists(putanjaServisaRacuna());
+
+  allow create: if jeVlasnik()
+    && exists(putanjaServisaRacuna())
+    && get(putanjaVozila()).data.arhivirano == false
+    && getAfter(putanjaVozila()).data.arhivirano == false
+    && ispravanRacun(request.resource.data);
+
+  allow update, delete: if false;
+}
       }
 
       match /planiraniServisi/{planId} {

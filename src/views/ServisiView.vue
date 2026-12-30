@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { auth, db } from '../firebase'
+import RacuniServisa from '../components/RacuniServisa.vue'
 import {
   doc,
   getDoc,
@@ -512,6 +513,11 @@ function odustaniOdObavljanja() {
           {{ servis.datum.toDate().toLocaleDateString('hr-HR') }}
           - {{ servis.vrsta }} - {{ servis.kilometraza }} km - {{ servis.opis }} -
           {{ (servis.trosakCenti / 100).toFixed(2) }} €
+          <RacuniServisa
+            :vozilo-id="vozilo.id"
+            :servis-id="servis.id"
+            :arhivirano="vozilo.arhivirano"
+          />
         </li>
       </ul>
       <p v-if="!porukaServisa">
