@@ -377,95 +377,125 @@ function odustaniOdObavljanja() {
     <h2>Servisi i popravci</h2>
 
     <div v-if="vozilo">
-      <h3>{{ vozilo.marka }} {{ vozilo.model }}</h3>
-      <p>Trenutna kilometraža: {{ vozilo.kilometraza }} km</p>
-      <form v-if="!vozilo.arhivirano" @submit.prevent="dodajServis">
-        <h3>
-          {{ planZaObaviti ? 'Evidentiraj obavljeni servis' : 'Dodaj servis' }}
-        </h3>
-        <label>Datum servisa:</label>
-        <input v-model="datum" type="date" required />
-        <br />
+      <div class="servis-zaglavlje">
+        <h3>{{ vozilo.marka }} {{ vozilo.model }}</h3>
+        <p>Trenutna kilometraža: {{ vozilo.kilometraza.toLocaleString('hr-HR') }} km</p>
+        <span v-if="vozilo.arhivirano" class="status status-planiran"> Arhivirano vozilo </span>
+      </div>
 
-        <label>Vrsta servisa:</label>
-        <select v-model="vrsta" required>
-          <option value="" disabled>Odaberi vrstu</option>
-          <option value="Servis">Servis</option>
-          <option value="Popravak">Popravak</option>
-          <option value="Gume">Gume</option>
-          <option value="Ostalo">Ostalo</option>
-        </select>
-        <br />
+      <div v-if="!vozilo.arhivirano" class="servis-obrasci">
+        <form @submit.prevent="dodajServis">
+          <h3>{{ planZaObaviti ? 'Evidentiraj obavljeni servis' : 'Dodaj servis' }}</h3>
 
-        <label>Kilometraža:</label>
-        <input v-model.number="kilometraza" type="number" min="0" required />
-        <br />
+          <div class="servis-polja">
+            <div>
+              <label for="datum-servisa">Datum servisa:</label>
+              <input id="datum-servisa" v-model="datum" type="date" required />
+            </div>
 
-        <label>Opis radova:</label>
-        <textarea v-model="opis" required></textarea>
-        <br />
+            <div>
+              <label for="vrsta-servisa">Vrsta servisa:</label>
+              <select id="vrsta-servisa" v-model="vrsta" required>
+                <option value="" disabled>Odaberi vrstu</option>
+                <option value="Servis">Servis</option>
+                <option value="Popravak">Popravak</option>
+                <option value="Gume">Gume</option>
+                <option value="Ostalo">Ostalo</option>
+              </select>
+            </div>
 
-        <label>Trošak (€):</label>
-        <input v-model.number="trosak" type="number" min="0" step="0.01" required />
-        <br />
+            <div>
+              <label for="km-servisa">Kilometraža:</label>
+              <input id="km-servisa" v-model.number="kilometraza" type="number" min="0" required />
+            </div>
 
-        <button type="submit" :disabled="spremanje">Dodaj servis</button>
-        <button
-          v-if="planZaObaviti"
-          type="button"
-          :disabled="spremanje"
-          @click="odustaniOdObavljanja"
-        >
-          Odustani
-        </button>
-      </form>
-      <form v-if="!vozilo.arhivirano" @submit.prevent="dodajPlaniraniServis">
-        <h3>Planiraj servis</h3>
+            <div>
+              <label for="trosak-servisa">Trošak (€):</label>
+              <input
+                id="trosak-servisa"
+                v-model.number="trosak"
+                type="number"
+                min="0"
+                step="0.01"
+                required
+              />
+            </div>
 
-        <label>Vrsta servisa:</label>
-        <select v-model="planVrsta" required>
-          <option value="" disabled>Odaberi vrstu</option>
-          <option value="Servis">Servis</option>
-          <option value="Popravak">Popravak</option>
-          <option value="Gume">Gume</option>
-          <option value="Ostalo">Ostalo</option>
-        </select>
-        <br />
+            <div class="siroko-polje">
+              <label for="opis-servisa">Opis radova:</label>
+              <textarea id="opis-servisa" v-model="opis" required></textarea>
+            </div>
+          </div>
 
-        <label>Planirani datum:</label>
-        <input v-model="planDatum" type="date" />
-        <br />
+          <button type="submit" :disabled="spremanje">Dodaj servis</button>
 
-        <label>Planirana kilometraža:</label>
-        <input v-model.number="planKilometraza" type="number" min="0" />
-        <br />
+          <button
+            v-if="planZaObaviti"
+            type="button"
+            :disabled="spremanje"
+            @click="odustaniOdObavljanja"
+          >
+            Odustani
+          </button>
+        </form>
 
-        <label>Opis radova:</label>
-        <textarea v-model="planOpis" required></textarea>
-        <br />
+        <form @submit.prevent="dodajPlaniraniServis">
+          <h3>Planiraj servis</h3>
 
-        <button type="submit" :disabled="spremanjePlana">Planiraj servis</button>
-      </form>
+          <div class="servis-polja">
+            <div>
+              <label for="plan-vrsta">Vrsta servisa:</label>
+              <select id="plan-vrsta" v-model="planVrsta" required>
+                <option value="" disabled>Odaberi vrstu</option>
+                <option value="Servis">Servis</option>
+                <option value="Popravak">Popravak</option>
+                <option value="Gume">Gume</option>
+                <option value="Ostalo">Ostalo</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="plan-datum">Planirani datum:</label>
+              <input id="plan-datum" v-model="planDatum" type="date" />
+            </div>
+
+            <div class="siroko-polje">
+              <label for="plan-km">Planirana kilometraža:</label>
+              <input id="plan-km" v-model.number="planKilometraza" type="number" min="0" />
+            </div>
+
+            <div class="siroko-polje">
+              <label for="plan-opis">Opis radova:</label>
+              <textarea id="plan-opis" v-model="planOpis" required></textarea>
+            </div>
+          </div>
+
+          <button type="submit" :disabled="spremanjePlana">Planiraj servis</button>
+        </form>
+      </div>
+
       <h3>Planirani servisi</h3>
 
       <p v-if="porukaPlanova">{{ porukaPlanova }}</p>
-
       <p v-else-if="planiraniServisi.length === 0">Nema planiranih servisa.</p>
 
-      <ul v-else>
-        <li v-for="plan in planiraniServisi" :key="plan.id">
-          {{ plan.vrsta }} - {{ plan.opis }}
+      <ul v-else class="planovi-grid">
+        <li v-for="plan in planiraniServisi" :key="plan.id" class="plan-kartica">
+          <div class="servis-red">
+            <span class="servis-vrsta">{{ plan.vrsta }}</span>
+            <span class="status" :class="'status-' + statusPlana(plan).toLowerCase()">
+              {{ statusPlana(plan) }}
+            </span>
+          </div>
 
-          <span v-if="plan.datum">
-            - Datum: {{ plan.datum.toDate().toLocaleDateString('hr-HR') }}
-          </span>
+          <h4>{{ plan.opis }}</h4>
 
-          <span v-if="plan.kilometraza !== null"> - Kilometraža: {{ plan.kilometraza }} km </span>
+          <p v-if="plan.datum">Datum: {{ plan.datum.toDate().toLocaleDateString('hr-HR') }}</p>
 
-          - Status:
-          <span class="status" :class="'status-' + statusPlana(plan).toLowerCase()">
-            {{ statusPlana(plan) }}
-          </span>
+          <p v-if="plan.kilometraza !== null">
+            Kilometraža: {{ plan.kilometraza.toLocaleString('hr-HR') }} km
+          </p>
+
           <button
             v-if="!vozilo.arhivirano && plan.status === 'planiran'"
             type="button"
@@ -476,43 +506,73 @@ function odustaniOdObavljanja() {
           </button>
         </li>
       </ul>
+
       <h3>Povijest servisa</h3>
-      <div>
-        <label>Vrsta servisa:</label>
-        <select v-model="filterVrsta">
-          <option value="">Sve vrste</option>
-          <option value="Servis">Servis</option>
-          <option value="Popravak">Popravak</option>
-          <option value="Gume">Gume</option>
-          <option value="Ostalo">Ostalo</option>
-        </select>
-        <br />
 
-        <label>Datum od:</label>
-        <input v-model="filterDatumOd" type="date" />
-        <br />
+      <div class="filteri-grid">
+        <div>
+          <label for="filter-vrsta">Vrsta servisa:</label>
+          <select id="filter-vrsta" v-model="filterVrsta">
+            <option value="">Sve vrste</option>
+            <option value="Servis">Servis</option>
+            <option value="Popravak">Popravak</option>
+            <option value="Gume">Gume</option>
+            <option value="Ostalo">Ostalo</option>
+          </select>
+        </div>
 
-        <label>Datum do:</label>
-        <input v-model="filterDatumDo" type="date" />
-        <br />
+        <div>
+          <label for="filter-od">Datum od:</label>
+          <input id="filter-od" v-model="filterDatumOd" type="date" />
+        </div>
 
-        <label>Pretraži opis:</label>
-        <input v-model="filterPretraga" type="search" />
-        <br />
+        <div>
+          <label for="filter-do">Datum do:</label>
+          <input id="filter-do" v-model="filterDatumDo" type="date" />
+        </div>
+
+        <div>
+          <label for="filter-opis">Pretraži opis:</label>
+          <input id="filter-opis" v-model="filterPretraga" type="search" />
+        </div>
+
         <button type="button" @click="ponistiFiltere">Poništi filtere</button>
       </div>
 
-      <p v-if="porukaServisa">{{ porukaServisa }}</p>
+      <div v-if="!porukaServisa" class="sazetak-troskova">
+        <div>
+          <span>Ukupni troškovi</span>
+          <strong>{{ (ukupniTrosakCenti / 100).toFixed(2) }} €</strong>
+        </div>
 
+        <div v-if="!neispravanRaspon">
+          <span>Prikazani servisi</span>
+          <strong>{{ filtriraniServisi.length }}</strong>
+        </div>
+
+        <div v-if="!neispravanRaspon">
+          <span>Filtrirani troškovi</span>
+          <strong>{{ (filtriraniTrosakCenti / 100).toFixed(2) }} €</strong>
+        </div>
+      </div>
+
+      <p v-if="porukaServisa">{{ porukaServisa }}</p>
       <p v-else-if="neispravanRaspon">Datum od mora biti prije ili jednak datumu do.</p>
       <p v-else-if="servisi.length === 0">Nema evidentiranih servisa.</p>
       <p v-else-if="filtriraniServisi.length === 0">Nema servisa koji odgovaraju filterima.</p>
 
-      <ul v-else>
-        <li v-for="servis in filtriraniServisi" :key="servis.id">
-          {{ servis.datum.toDate().toLocaleDateString('hr-HR') }}
-          - {{ servis.vrsta }} - {{ servis.kilometraza }} km - {{ servis.opis }} -
-          {{ (servis.trosakCenti / 100).toFixed(2) }} €
+      <ul v-else class="servisi-lista">
+        <li v-for="servis in filtriraniServisi" :key="servis.id" class="servis-kartica">
+          <div class="servis-red">
+            <h4>{{ servis.opis }}</h4>
+            <strong class="servis-cijena"> {{ (servis.trosakCenti / 100).toFixed(2) }} € </strong>
+          </div>
+
+          <p class="servis-meta">
+            {{ servis.datum.toDate().toLocaleDateString('hr-HR') }}
+            · {{ servis.vrsta }} · {{ servis.kilometraza.toLocaleString('hr-HR') }} km
+          </p>
+
           <RacuniServisa
             :vozilo-id="vozilo.id"
             :servis-id="servis.id"
@@ -520,16 +580,6 @@ function odustaniOdObavljanja() {
           />
         </li>
       </ul>
-      <p v-if="!porukaServisa">
-        <strong> Ukupni troškovi: {{ (ukupniTrosakCenti / 100).toFixed(2) }} € </strong>
-      </p>
-      <p v-if="!porukaServisa && !neispravanRaspon">
-        Prikazani servisi: {{ filtriraniServisi.length }}
-      </p>
-
-      <p v-if="!porukaServisa && !neispravanRaspon">
-        <strong> Filtrirani troškovi: {{ (filtriraniTrosakCenti / 100).toFixed(2) }} € </strong>
-      </p>
     </div>
 
     <p v-else>{{ poruka }}</p>
