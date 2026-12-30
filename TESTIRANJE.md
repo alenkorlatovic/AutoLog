@@ -39,3 +39,14 @@ Datum testiranja: 29.12.2026.
 - [x] Zabrana dodavanja računa tuđem servisu
 
 Sve navedene funkcionalne i sigurnosne provjere uspješno su provedene.
+
+## Završna tehnička provjera
+
+- [x] Uspješna izgradnja aplikacije (npm run build)
+- [x] Provjera kvalitete koda (npm run lint)
+- [x] Uspješno izvršavanje sva tri automatizirana testa
+- [x] Odbijanje nedopuštenog formata fotografije
+- [x] Odbijanje fotografije veće od 15 MB
+
+Izgradnja aplikacije završena je uz upozorenje o veličini paketa,
+bez grešaka koje sprječavaju izgradnju.
