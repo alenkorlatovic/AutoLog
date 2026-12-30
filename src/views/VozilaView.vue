@@ -140,57 +140,100 @@ async function arhivirajVozilo(vozilo) {
 <template>
   <div>
     <h2>Moja vozila</h2>
-    <h3>Dodaj vozilo</h3>
 
-    <form @submit.prevent="dodajVozilo">
-      <label>Marka:</label>
-      <input v-model="marka" type="text" />
-      <br />
+    <h3>{{ voziloZaUredivanje ? 'Uredi vozilo' : 'Dodaj vozilo' }}</h3>
 
-      <label>Model:</label>
-      <input v-model="model" type="text" />
-      <br />
+    <form class="vozilo-forma" @submit.prevent="dodajVozilo">
+      <div>
+        <label for="marka">Marka:</label>
+        <input id="marka" v-model="marka" type="text" />
+      </div>
 
-      <label>Godina proizvodnje:</label>
-      <input v-model.number="godina" type="number" />
-      <br />
+      <div>
+        <label for="model">Model:</label>
+        <input id="model" v-model="model" type="text" />
+      </div>
 
-      <label>Trenutna kilometraža:</label>
-      <input v-model.number="kilometraza" type="number" />
-      <br />
+      <div>
+        <label for="godina">Godina proizvodnje:</label>
+        <input id="godina" v-model.number="godina" type="number" />
+      </div>
 
-      <label>Registracijska oznaka:</label>
-      <input v-model="registracija" type="text" />
-      <br />
+      <div>
+        <label for="kilometraza">Trenutna kilometraža:</label>
+        <input id="kilometraza" v-model.number="kilometraza" type="number" />
+      </div>
+
+      <div>
+        <label for="registracija">Registracijska oznaka:</label>
+        <input id="registracija" v-model="registracija" type="text" />
+      </div>
 
       <button type="submit">
         {{ voziloZaUredivanje ? 'Spremi izmjene' : 'Dodaj vozilo' }}
       </button>
     </form>
-    <h3>Popis vozila</h3>
 
-    <ul>
-      <li v-for="vozilo in vozila.filter((v) => !v.arhivirano)" :key="vozilo.id">
-        {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km -
-        {{ vozilo.registracija }}
-        <button @click="urediVozilo(vozilo)">Uredi</button>
-        <RouterLink :to="{ name: 'servisi', params: { voziloId: vozilo.id } }">
-          Servisi
-        </RouterLink>
-        <button :disabled="voziloZaUredivanje === vozilo.id" @click="arhivirajVozilo(vozilo)">
-          Arhiviraj
-        </button>
+    <h3>Aktivna vozila</h3>
+
+    <p v-if="!vozila.some((v) => !v.arhivirano)">Nemate aktivnih vozila.</p>
+
+    <ul class="vozila-grid">
+      <li
+        v-for="vozilo in vozila.filter((v) => !v.arhivirano)"
+        :key="vozilo.id"
+        class="vozilo-kartica"
+      >
+        <h4>{{ vozilo.marka }} {{ vozilo.model }}</h4>
+        <p>Godina: {{ vozilo.godina }}.</p>
+        <p>Kilometraža: {{ vozilo.kilometraza.toLocaleString('hr-HR') }} km</p>
+        <span class="registracija">{{ vozilo.registracija }}</span>
+
+        <div class="vozilo-akcije">
+          <RouterLink
+            class="akcija-servisi"
+            :to="{ name: 'servisi', params: { voziloId: vozilo.id } }"
+          >
+            Servisi
+          </RouterLink>
+
+          <button type="button" @click="urediVozilo(vozilo)">Uredi</button>
+
+          <button
+            type="button"
+            class="akcija-arhiva"
+            :disabled="voziloZaUredivanje === vozilo.id"
+            @click="arhivirajVozilo(vozilo)"
+          >
+            Arhiviraj
+          </button>
+        </div>
       </li>
     </ul>
+
     <h3>Arhivirana vozila</h3>
 
-    <ul>
-      <li v-for="vozilo in vozila.filter((v) => v.arhivirano)" :key="vozilo.id">
-        {{ vozilo.marka }} {{ vozilo.model }} - {{ vozilo.godina }}. - {{ vozilo.kilometraza }} km -
-        {{ vozilo.registracija }}
-        <RouterLink :to="{ name: 'servisi', params: { voziloId: vozilo.id } }">
-          Servisi
-        </RouterLink>
+    <p v-if="!vozila.some((v) => v.arhivirano)">Nemate arhiviranih vozila.</p>
+
+    <ul class="vozila-grid">
+      <li
+        v-for="vozilo in vozila.filter((v) => v.arhivirano)"
+        :key="vozilo.id"
+        class="vozilo-kartica arhivirano-vozilo"
+      >
+        <h4>{{ vozilo.marka }} {{ vozilo.model }}</h4>
+        <p>Godina: {{ vozilo.godina }}.</p>
+        <p>Kilometraža: {{ vozilo.kilometraza.toLocaleString('hr-HR') }} km</p>
+        <span class="registracija">{{ vozilo.registracija }}</span>
+
+        <div class="vozilo-akcije">
+          <RouterLink
+            class="akcija-servisi"
+            :to="{ name: 'servisi', params: { voziloId: vozilo.id } }"
+          >
+            Povijest servisa
+          </RouterLink>
+        </div>
       </li>
     </ul>
   </div>

@@ -267,3 +267,155 @@ textarea:focus {
   background: #fee2e2;
   color: #991b1b;
 }
+.racuni-servisa {
+  margin-top: 8px;
+}
+
+.racuni-servisa > button {
+  background: #e6f4f2;
+  color: #115e59;
+  border: 1px solid #b6d9d4;
+  font-size: 14px;
+  padding: 7px 14px;
+}
+
+.racuni-servisa > button:hover {
+  background: #d1ebe7;
+}
+
+.racuni-servisa > div {
+  padding: 16px;
+  margin: 8px 0 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.racuni-servisa figure {
+  margin: 0 0 20px;
+}
+
+.racuni-servisa figcaption {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.racuni-servisa img {
+  display: block;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+/* Obrazac za vozila */
+.vozilo-forma {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  align-items: end;
+}
+
+.vozilo-forma input {
+  max-width: none;
+}
+
+.vozilo-forma label {
+  margin-top: 0;
+}
+
+.vozilo-forma button {
+  justify-self: start;
+  margin-bottom: 0;
+}
+
+/* Kartice vozila */
+.vozila-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.vozilo-kartica {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid #0f766e;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 0;
+  box-shadow: 0 3px 12px #0f172a08;
+}
+
+.vozilo-kartica h4 {
+  font-size: 21px;
+  text-transform: capitalize;
+  color: #102a2e;
+  margin: 0 0 12px;
+}
+
+.vozilo-kartica p {
+  margin: 4px 0;
+  color: #475569;
+}
+
+.registracija {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: white;
+}
+
+.vozilo-akcije {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.vozilo-akcije button,
+.vozilo-akcije .akcija-servisi {
+  font-size: 14px;
+  padding: 8px 12px;
+  margin: 0;
+  border-radius: 6px;
+}
+
+.vozilo-akcije .akcija-servisi {
+  background: #0f766e;
+  color: white;
+}
+
+.vozilo-akcije button {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.vozilo-akcije button:hover {
+  background: #cbd5e1;
+}
+
+.vozilo-akcije .akcija-arhiva {
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.vozilo-akcije .akcija-arhiva:hover {
+  background: #ffe4e6;
+}
+
+.arhivirano-vozilo {
+  border-top-color: #94a3b8;
+  background: #f8fafc;
+}
+
+@media (max-width: 600px) {
+  .vozilo-forma {
+    grid-template-columns: 1fr;
+  }
+}
