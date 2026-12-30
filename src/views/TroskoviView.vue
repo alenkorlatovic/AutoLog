@@ -97,64 +97,98 @@ onMounted(async () => {
     <p v-if="poruka">{{ poruka }}</p>
 
     <div v-else>
-      <label>Vozilo:</label>
-      <select v-model="filterVozilo">
-        <option value="">Sva vozila</option>
-        <option v-for="vozilo in vozila" :key="vozilo.id" :value="vozilo.id">
-          {{ vozilo.marka }} {{ vozilo.model }}
-          {{ vozilo.arhivirano ? '(arhivirano)' : '' }}
-        </option>
-      </select>
-      <br />
+      <div class="sazetak-troskova">
+        <div>
+          <span>Broj vozila</span>
+          <strong>{{ vozila.length }}</strong>
+        </div>
 
-      <label>Vrsta servisa:</label>
-      <select v-model="filterVrsta">
-        <option value="">Sve vrste</option>
-        <option value="Servis">Servis</option>
-        <option value="Popravak">Popravak</option>
-        <option value="Gume">Gume</option>
-        <option value="Ostalo">Ostalo</option>
-      </select>
-      <br />
+        <div>
+          <span>Broj servisa</span>
+          <strong>{{ servisi.length }}</strong>
+        </div>
 
-      <label>Datum od:</label>
-      <input v-model="filterDatumOd" type="date" />
-      <br />
+        <div>
+          <span>Ukupni troškovi</span>
+          <strong>{{ (ukupniTrosakCenti / 100).toFixed(2) }} €</strong>
+        </div>
+      </div>
 
-      <label>Datum do:</label>
-      <input v-model="filterDatumDo" type="date" />
-      <br />
-      <button type="button" @click="ponistiFiltere">Poništi filtere</button>
-      <p>Broj vozila: {{ vozila.length }}</p>
-      <p>Broj servisa: {{ servisi.length }}</p>
-      <p>Ukupni troškovi: {{ (ukupniTrosakCenti / 100).toFixed(2) }} €</p>
+      <h3>Filtriraj troškove</h3>
+
+      <div class="filteri-grid">
+        <div>
+          <label for="troskovi-vozilo">Vozilo:</label>
+          <select id="troskovi-vozilo" v-model="filterVozilo">
+            <option value="">Sva vozila</option>
+            <option v-for="vozilo in vozila" :key="vozilo.id" :value="vozilo.id">
+              {{ vozilo.marka }} {{ vozilo.model }}
+              {{ vozilo.arhivirano ? '(arhivirano)' : '' }}
+            </option>
+          </select>
+        </div>
+
+        <div>
+          <label for="troskovi-vrsta">Vrsta servisa:</label>
+          <select id="troskovi-vrsta" v-model="filterVrsta">
+            <option value="">Sve vrste</option>
+            <option value="Servis">Servis</option>
+            <option value="Popravak">Popravak</option>
+            <option value="Gume">Gume</option>
+            <option value="Ostalo">Ostalo</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="troskovi-od">Datum od:</label>
+          <input id="troskovi-od" v-model="filterDatumOd" type="date" />
+        </div>
+
+        <div>
+          <label for="troskovi-do">Datum do:</label>
+          <input id="troskovi-do" v-model="filterDatumDo" type="date" />
+        </div>
+
+        <button type="button" @click="ponistiFiltere">Poništi filtere</button>
+      </div>
+
       <p v-if="neispravanRaspon">Neispravan raspon datuma.</p>
 
       <div v-else>
-        <p>Prikazani servisi: {{ filtriraniServisi.length }}</p>
-        <p>
-          <strong> Filtrirani troškovi: {{ (filtriraniTrosakCenti / 100).toFixed(2) }} € </strong>
-        </p>
+        <div class="sazetak-troskova">
+          <div>
+            <span>Prikazani servisi</span>
+            <strong>{{ filtriraniServisi.length }}</strong>
+          </div>
+
+          <div>
+            <span>Filtrirani troškovi</span>
+            <strong>{{ (filtriraniTrosakCenti / 100).toFixed(2) }} €</strong>
+          </div>
+        </div>
 
         <p v-if="filtriraniServisi.length === 0">Nema rezultata.</p>
 
         <table v-else>
           <thead>
             <tr>
-              <th>Datum</th>
-              <th>Vozilo</th>
-              <th>Vrsta</th>
-              <th>Opis</th>
-              <th>Trošak</th>
+              <th scope="col">Datum</th>
+              <th scope="col">Vozilo</th>
+              <th scope="col">Vrsta</th>
+              <th scope="col">Opis</th>
+              <th scope="col">Trošak</th>
             </tr>
           </thead>
+
           <tbody>
             <tr v-for="servis in filtriraniServisi" :key="servis.voziloId + '-' + servis.id">
               <td>{{ servis.datum.toDate().toLocaleDateString('hr-HR') }}</td>
               <td>{{ servis.nazivVozila }}</td>
               <td>{{ servis.vrsta }}</td>
               <td>{{ servis.opis }}</td>
-              <td>{{ (servis.trosakCenti / 100).toFixed(2) }} €</td>
+              <td class="servis-cijena">
+                <strong>{{ (servis.trosakCenti / 100).toFixed(2) }} €</strong>
+              </td>
             </tr>
           </tbody>
         </table>
